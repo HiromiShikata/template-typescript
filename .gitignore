@@ -184,3 +184,5 @@ tmp
 *.p12
 *.jks
 *.keystore
+.env.*
+!.env.example
