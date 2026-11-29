@@ -179,3 +179,8 @@ reports
 *.rej
 *.diff
 tmp
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
