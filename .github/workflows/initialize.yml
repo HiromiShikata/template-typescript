@@ -8,6 +8,7 @@ on:
 jobs:
   initialize:
     runs-on: ubuntu-latest
+    timeout-minutes: 7
     permissions:
       contents: write
     steps:
@@ -16,15 +17,18 @@ jobs:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-      - run: git pull
 
       - name: Run replace-all-words
         run: npx replace-all-words@1.1.15 ./ 'template-typescript' "${{ github.event.repository.name }}"
         if: ${{ github.event.repository.name }} != 'template-typescript'
+      - name: Configure git credentials for push
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
       - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
         with:
           commit_message: 'autogen: replace template with repository name and remove initialize / npx replace-all-words ./ template-typescript ${{ github.repository }}'

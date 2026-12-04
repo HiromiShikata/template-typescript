@@ -186,3 +186,7 @@ tmp
 *.keystore
 .env.*
 !.env.example
+
+# private keys and credential files
+credentials.json
+service-account*.json
