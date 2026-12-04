@@ -21,7 +21,6 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-      - run: git pull
 
       - name: Run replace-all-words
         run: npx replace-all-words@1.1.15 ./ 'template-typescript' "${{ github.event.repository.name }}"

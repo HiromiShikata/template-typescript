@@ -188,12 +188,5 @@ tmp
 !.env.example
 
 # private keys and credential files
-*.pem
-*.key
-*.p12
-*.jks
-*.keystore
-.env.*
-!.env.example
 credentials.json
 service-account*.json
