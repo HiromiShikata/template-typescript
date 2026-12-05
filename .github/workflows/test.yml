@@ -36,8 +36,7 @@ jobs:
       - name: Check code format
         run: |
           npm run fmt
-          git --no-pager diff
-          exit $(git diff | wc -l)
+          git --no-pager diff --exit-code
 
       - name: Build
         run: npm run build

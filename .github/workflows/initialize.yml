@@ -24,7 +24,7 @@ jobs:
 
       - name: Run replace-all-words
         run: npx replace-all-words@1.1.15 ./ 'template-typescript' "${{ github.event.repository.name }}"
-        if: ${{ github.event.repository.name }} != 'template-typescript'
+        if: ${{ github.event.repository.name != 'template-typescript' }}
       - name: Configure git credentials for push
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
