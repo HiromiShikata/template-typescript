@@ -24,6 +24,7 @@ const dependencyMinimumVersions: MinimumVersionExpectation[] = [
   { packageName: 'prettier', minimumVersion: '3.9.10' },
   { packageName: 'dotenv', minimumVersion: '18.0.7' },
   { packageName: 'ip-address', minimumVersion: '10.3.1' },
+  { packageName: 'cross-spawn', minimumVersion: '7.1.1' },
 ];
 
 function isRecordOfUnknown(value: unknown): value is Record<string, unknown> {
