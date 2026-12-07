@@ -230,3 +230,22 @@ describe('brace-expansion patched versions per major line', () => {
     }
   });
 });
+
+const minimatchPatchedMinimumByMajor: Record<string, string> = {
+  '11': '11.0.10',
+};
+
+describe('minimatch patched versions per major line', () => {
+  test('every installed minimatch copy of an affected major line is at or above its patched minimum', () => {
+    const installedVersions = readInstalledPackageVersions('minimatch');
+    expect(installedVersions.length).toBeGreaterThan(0);
+    for (const installedVersion of installedVersions) {
+      const major = installedVersion.split('.')[0] ?? '';
+      const patchedMinimum = minimatchPatchedMinimumByMajor[major];
+      if (patchedMinimum === undefined) {
+        continue;
+      }
+      expect(isVersionAtLeast(installedVersion, patchedMinimum)).toBe(true);
+    }
+  });
+});
