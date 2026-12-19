@@ -2,6 +2,7 @@ name: Test
 
 on:
   push:
+  pull_request:
 
 concurrency:
   group: test-${{ github.head_ref || github.ref_name }}
@@ -46,12 +47,14 @@ jobs:
         run: npm run test
 
       - name: Upload test results
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: jest-junit-report
           path: reports/jest-junit
 
       - name: Upload artifacts
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports

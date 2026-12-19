@@ -1,10 +1,13 @@
 name: Auto commit / format
 
-on: push
+on:
+  push:
+    branches:
+      - main
 
 concurrency:
   group: auto-commit-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false
 
 jobs:
   format:
@@ -12,7 +15,7 @@ jobs:
     timeout-minutes: 7
     if: github.actor != 'dependabot[bot]'
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
@@ -24,11 +27,16 @@ jobs:
         with:
           node-version: 26
       - run: git pull
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
       - run: npm ci
       - run: npm run fmt && git --no-pager diff
       - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN || github.token }}
           GIT_CONFIG_COUNT: '1'
           GIT_CONFIG_KEY_0: credential.helper
           GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'
