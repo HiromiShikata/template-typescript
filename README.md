@@ -9,10 +9,10 @@
 
    https://github.com/HiromiShikata/template-typescript/settings/actions
 
-1. Set secrets (optional)
+1. Set secrets
 
    https://github.com/HiromiShikata/template-typescript/settings/secrets/actions
-   - [GH_TOKEN](https://github.com/settings/tokens)
+   - [GH_TOKEN](https://github.com/settings/tokens) (required)
    - [NPM_TOKEN](https://www.npmjs.com/settings/hiromi/tokens)
 
 1. Remove `How to use this template` section from README.md
