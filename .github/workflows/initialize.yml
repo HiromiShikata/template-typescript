@@ -22,6 +22,15 @@ jobs:
         with:
           node-version: 26
 
+      - name: Require GH_TOKEN secret
+        if: ${{ github.event.repository.name != 'template-typescript' }}
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          if [ -z "${GH_TOKEN}" ]; then
+            echo "::error::The GH_TOKEN secret is required. Set it under the repository's Actions secrets before the initialization push."
+            exit 1
+          fi
       - name: Run replace-all-words
         run: npx replace-all-words@1.1.15 ./ 'template-typescript' "${{ github.event.repository.name }}"
         if: ${{ github.event.repository.name != 'template-typescript' }}
