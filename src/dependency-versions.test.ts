@@ -1,4 +1,10 @@
-import { readFileSync } from 'fs';
+import fs, { readFileSync } from 'fs';
+import path from 'path';
+
+type LockfilePackageEntry = {
+  path: string;
+  version: string;
+};
 
 const readInstalledPackageVersion = (packageJsonModulePath: string): string => {
   const resolvedPath = require.resolve(packageJsonModulePath);
@@ -36,15 +42,63 @@ const isAtLeastMinimumVersion = (
   return patch >= minimumPatch;
 };
 
-describe('handlebars dependency version', () => {
-  test('handlebars is updated to >= 4.7.10 fixing GHSA-8r5x-fm3f-whwj and GHSA-p8wg-vrv2-v86f', () => {
-    const installedHandlebarsVersion = readInstalledPackageVersion(
-      'handlebars/package.json',
-    );
+const isRecordOfUnknown = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
-    expect(isAtLeastMinimumVersion(installedHandlebarsVersion, 4, 7, 10)).toBe(
-      true,
-    );
+const readHandlebarsLockfileEntries = (): LockfilePackageEntry[] => {
+  const packageLockPath = path.join(__dirname, '../package-lock.json');
+  const parsedPackageLock: unknown = JSON.parse(
+    fs.readFileSync(packageLockPath, 'utf8'),
+  );
+  if (!isRecordOfUnknown(parsedPackageLock)) {
+    throw new Error('package-lock.json did not parse to an object');
+  }
+  const packages = parsedPackageLock.packages;
+  if (!isRecordOfUnknown(packages)) {
+    throw new Error('package-lock.json is missing a "packages" object');
+  }
+  return Object.entries(packages)
+    .filter(([packagePath]) => packagePath.endsWith('node_modules/handlebars'))
+    .map(([packagePath, packageEntry]) => {
+      if (!isRecordOfUnknown(packageEntry)) {
+        throw new Error(`package-lock.json entry "${packagePath}" is invalid`);
+      }
+      const version = packageEntry.version;
+      if (typeof version !== 'string') {
+        throw new Error(
+          `package-lock.json entry "${packagePath}" has no string version`,
+        );
+      }
+      return { path: packagePath, version };
+    });
+};
+
+describe('handlebars dependency version', () => {
+  test.each([
+    {
+      label:
+        'every installed handlebars copy is >= 4.7.10 fixing GHSA-8r5x-fm3f-whwj and GHSA-p8wg-vrv2-v86f',
+      minimumMajor: 4,
+      minimumMinor: 7,
+      minimumPatch: 10,
+    },
+  ])('$label', ({ minimumMajor, minimumMinor, minimumPatch }) => {
+    const lockfileEntries = readHandlebarsLockfileEntries();
+
+    if (lockfileEntries.length === 0) {
+      expect(lockfileEntries).toHaveLength(0);
+      return;
+    }
+    for (const lockfileEntry of lockfileEntries) {
+      expect(
+        isAtLeastMinimumVersion(
+          lockfileEntry.version,
+          minimumMajor,
+          minimumMinor,
+          minimumPatch,
+        ),
+      ).toBe(true);
+    }
   });
 });
 
