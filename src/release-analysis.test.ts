@@ -38,7 +38,11 @@ test('commit messages map to the expected release types', () => {
       input: JSON.stringify(releaseAnalysisCases),
     },
   );
-  const releaseTypes = JSON.parse(output);
+  const parsedReleaseTypes: unknown = JSON.parse(output);
+  if (!Array.isArray(parsedReleaseTypes)) {
+    throw new Error('Release analysis output was not an array');
+  }
+  const releaseTypes = parsedReleaseTypes;
 
   releaseAnalysisCases.forEach(({ expectedReleaseType }, index) => {
     expect(releaseTypes[index]).toBe(expectedReleaseType);
